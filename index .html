@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Advanced Stock System</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        * { box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 20px; background: #f0f2f5; }
+        .container { max-width: 1200px; margin: auto; background: white; padding: 20px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+        h1, h2, h3 { color: #1e293b; }
+        .login-box { text-align: center; padding: 50px; }
+        .login-btn { background: #4285f4; color: white; border: none; padding: 14px 28px; font-size: 18px; border-radius: 6px; cursor: pointer; }
+        .login-btn:hover { background: #357ae8; }
+        .logout-btn { background: #e74c3c; color: white; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; float: right; }
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .card { background: #f9f9fc; padding: 20px; border-radius: 10px; border: 1px solid #e2e8f0; margin-bottom: 20px; }
+        .stock-card { background: white; margin: 8px 0; padding: 12px; border-radius: 8px; border-left: 6px solid #3b82f6; box-shadow: 0 1px 3px rgba(0,0,0,0.05); display: flex; justify-content: space-between; align-items: center; }
+        .stock-name { font-weight: 600; font-size: 16px; color: #1e293b; }
+        .stock-qty { font-size: 20px; font-weight: 700; color: #0f172a; }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 6px; font-weight: 600; color: #334155; }
+        select, input { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px; }
+        .btn { background: #3b82f6; color: white; padding: 12px 20px; border: none; border-radius: 6px; cursor: pointer; font-size: 16px; font-weight: 600; }
+        .btn:hover { background: #2563eb; }
+        .btn-success { background: #10b981; }
+        .btn-success:hover { background: #059669; }
+        .btn-warning { background: #f59e0b; }
+        .btn-warning:hover { background: #d97706; }
+        .transaction { background: white; padding: 12px; margin: 8px 0; border-left: 4px solid #8b5cf6; border-radius: 6px; box-shadow: 0 1px 2px rgba(0,0,0,0.05); }
+        .sri-lanka-time { color: #64748b; font-size: 13px; margin-top: 4px; }
+        .invoice-btn { background: #f1f5f9; border: 1px solid #cbd5e1; padding: 4px 8px; border-radius: 4px; cursor: pointer; font-size: 12px; margin-left: 8px; }
+        .invoice-btn:hover { background: #e2e8f0; }
+        .flex { display: flex; gap: 10px; flex-wrap: wrap; }
+        .stock-header { display: flex; justify-content: space-between; align-items: center; }
+        .badge { background: #3b82f6; color: white; padding: 4px 10px; border-radius: 20px; font-size: 12px; }
+        .report-box { background: #f8fafc; padding: 15px; border-radius: 8px; border: 1px dashed #94a3b8; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Login Section -->
+        <div id="loginSection" style="display: block;">
+            <div class="login-box">
+                <h1>📊 Advanced Stock Management</h1>
+                <p>Please login with your Google account to continue</p>
+                <button class="login-btn" onclick="signIn()">Sign in with Google</button>
+            </div>
+        </div>
+
+        <!-- App Section (visible after login) -->
+        <div id="appSection" style="display: none;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h2>🏠 Dashboard</h2>
+                <button class="logout-btn" onclick="signOut()">Logout</button>
+            </div>
+
+            <!-- Real-time Stock Overview -->
+            <div class="card">
+                <div class="stock-header">
+                    <h3>📦 Real-time Stock Levels</h3>
+                    <span class="badge">Live updates</span>
+                </div>
+                <div id="stockDisplay"></div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="grid-2">
+                <!-- Add Purchase -->
+                <div class="card">
+                    <h3>🛒 Add Stock (Purchase)</h3>
+                    <div class="form-group">
+                        <label>Supplier Company</label>
+                        <select id="purchaseCompany"></select>
+                    </div>
+                    <div class="form-group">
+                        <label>Store</label>
+                        <select id="purchaseStore">
+                            <option value="store1">Main Store 1</option>
+                            <option value="store2">Main Store 2</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Product</label>
+                        <select id="purchaseProduct"></select>
+                    </div>
+                    <div class="form-group">
+                        <label>Quantity (bottles)</label>
+                        <input type="number" id="purchaseQty" min="1" value="1">
+                    </div>
+                    <button class="btn btn-success" onclick="addPurchase()">Add Stock</button>
+                </div>
+
+                <!-- Transfer Between Stores -->
+                <div class="card">
+                    <h3>🔄 Transfer Stock</h3>
+                    <div class="form-group">
+                        <label>From Store</label>
+                        <select id="transferFrom">
+                            <option value="store1">Main Store 1</option>
+                            <option value="store2">Main Store 2</option>
+                            <option value="bar">Bar</option>
+                            <option value="restaurant">Restaurant</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>To Store</label>
+                        <select id="transferTo">
+                            <option value="bar">Bar</option>
+                            <option value="restaurant">Restaurant</option>
+                            <option value="store1">Main Store 1</option>
+                            <option value="store2">Main Store 2</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Product</label>
+                        <select id="transferProduct"></select>
+                    </div>
+                    <div class="form-group">
+                        <label>Quantity</label>
+                        <input type="number" id="transferQty" min="1" value="1">
+                    </div>
+                    <button class="btn btn-warning" onclick="transfer()">Transfer</button>
+                </div>
+            </div>
+
+            <!-- Company-wise Report -->
+            <div class="card">
+                <h3>📈 Supplier Purchase Report</h3>
+                <div class="form-group" style="max-width: 300px;">
+                    <label>Select Company</label>
+                    <select id="reportCompany"></select>
+                </div>
+                <div id="companyReport" class="report-box">
+                    <p>Select a company to see total purchases.</p>
+                </div>
+            </div>
+
+            <!-- Recent Transactions with Invoice -->
+            <div class="card">
+                <h3>📋 Recent Transactions</h3>
+                <div id="recentTransactions"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-firestore.js"></script>
+
+    <!-- For PDF generation (optional) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+    <script>
+        // 🔁 ඔයාගේ Firebase Config Data එක මෙතන දාලා (ඔයා දුන්න එක)
+        const firebaseConfig = {
+            apiKey: "AIzaSyB3q47ez45Y0IFdslI0xIZ1RDFKEkcIoho",
+            authDomain: "stock-management-system-58502.firebaseapp.com",
+            projectId: "stock-management-system-58502",
+            storageBucket: "stock-management-system-58502.firebasestorage.app",
+            messagingSenderId: "837485020532",
+            appId: "1:837485020532:web:a7105528085a06340e5821",
+            measurementId: "G-92GRN0ZCW6"
+        };
+
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+
+        // For Google Auth
+        const provider = new firebase.auth.GoogleAuthProvider();
+
+        // ---------- Auth Functions ----------
+        function signIn() {
+            auth.signInWithPopup(provider).then(() => {
+                // Auth state will trigger UI change
+            }).catch(error => {
+                alert('Login error: ' + error.message);
+                console.error(error);
+            });
+        }
+
+        function signOut() {
+            auth.signOut();
+        }
+
+        auth.onAuthStateChanged(user => {
+            if (user) {
+                document.getElementById('loginSection').style.display = 'none';
+                document.getElementById('appSection').style.display = 'block';
+                loadCompanies();
+                loadProducts();
+                loadRealTimeStock();
+                loadTransactions();
+                setupReportListener();
+            } else {
+                document.getElementById('loginSection').style.display = 'block';
+                document.getElementById('appSection').style.display = 'none';
+            }
+        });
+
+        // ---------- Load Dropdowns ----------
+        async function loadCompanies() {
+            const snapshot = await db.collection('companies').orderBy('name').get();
+            const selectors = ['purchaseCompany', 'reportCompany'];
+            selectors.forEach(id => {
+                const select = document.getElementById(id);
+                select.innerHTML = '<option value="">Select Company</option>';
+                snapshot.forEach(doc => {
+                    const data = doc.data();
+                    select.innerHTML += `<option value="${doc.id}">${data.name}</option>`;
+                });
+            });
+        }
+
+        async function loadProducts() {
+            const snapshot = await db.collection('products').orderBy('name').get();
+            const selectors = ['purchaseProduct', 'transferProduct'];
+            selectors.forEach(id => {
+                const select = document.getElementById(id);
+                select.innerHTML = '<option value="">Select Product</option>';
+                snapshot.forEach(doc => {
+                    const data = doc.data();
+                    select.innerHTML += `<option value="${doc.id}">${data.name} (${data.size})</option>`;
+                });
+            });
+        }
+
+        // ---------- Real-time Stock Display ----------
+        function loadRealTimeStock() {
+            db.collection("stock").onSnapshot(snapshot => {
+                let html = '';
+                // Group by store for better display
+                const stores = { store1: [], store2: [], bar: [], restaurant: [] };
+                snapshot.forEach(doc => {
+                    const data = doc.data();
+                    if (stores[data.storeId]) stores[data.storeId].push(data);
+                });
+
+                for (let [storeId, items] of Object.entries(stores)) {
+                    if (items.length === 0) continue;
+                    html += `<h4>${getStoreName(storeId)}</h4>`;
+                    items.sort((a,b) => a.productId.localeCompare(b.productId));
+                    items.forEach(item => {
+                        html += `<div class="stock-card">
+                            <span class="stock-name">${getProductNameSync(item.productId)}</span>
+                            <span class="stock-qty">${item.quantity} bottles</span>
+                        </div>`;
+                    });
+                }
+                document.getElementById('stockDisplay').innerHTML = html || '<p>No stock data.</p>';
+            });
+        }
+
+        // Helper to get product name (synchronous version using cache)
+        const productCache = {};
+        async function getProductName(productId) {
+            if (productCache[productId]) return productCache[productId];
+            const doc = await db.collection('products').doc(productId).get();
+            if (doc.exists) {
+                const data = doc.data();
+                productCache[productId] = `${data.name} (${data.size})`;
+                return productCache[productId];
+            }
+            return productId;
+        }
+        // Synchronous version for stock display (we'll use cache or fallback)
+        function getProductNameSync(productId) {
+            return productCache[productId] || productId;
+        }
+
+        function getStoreName(storeId) {
+            const map = { store1: '🏬 Main Store 1', store2: '🏬 Main Store 2', bar: '🍺 Bar', restaurant: '🍽️ Restaurant' };
+            return map[storeId] || storeId;
+        }
+
+        // ---------- Add Purchase ----------
+        async function addPurchase() {
+            const companyId = document.getElementById('purchaseCompany').value;
+            const store = document.getElementById('purchaseStore').value;
+            const productId = document.getElementById('purchaseProduct').value;
+            const qty = parseInt(document.getElementById('purchaseQty').value);
+
+            if (!companyId || !store || !productId || !qty) {
+                alert('Please fill all fields');
+                return;
+            }
+
+            const batch = db.batch();
+
+            // Transaction record
+            const transRef = db.collection('transactions').doc();
+            batch.set(transRef, {
+                type: 'purchase',
+                companyId: companyId,
+                toStore: store,
+                productId: productId,
+                quantity: qty,
+                timestamp: firebase.firestore.FieldValue.serverTimestamp(),
+                userId: auth.currentUser.uid,
+                userEmail: auth.currentUser.email
+            });
+
+            // Update stock
+            const stockRef = db.collection('stock').doc(`${store}_${productId}`);
+            batch.set(stockRef, {
+                storeId: store,
+                productId: productId,
+                quantity: firebase.firestore.FieldValue.increment(qty)
+            }, { merge: true });
+
+            await batch.commit();
+            alert('Stock added successfully');
+            document.getElementById('purchaseQty').value = '1';
+        }
+
+        // ---------- Transfer Stock (any direction) ----------
+        async function transfer() {
+            const fromStore = document.getElementById('transferFrom').value;
+            const toStore = document.getElementById('transferTo').value;
+            const productId = document.getElementById('transferProduct').value;
+            const qty = parseInt(document.getElementById('transferQty').value);
+
+            if (!fromStore || !toStore || !productId || !qty) {
+                alert('Please fill all fields');
+                return;
+            }
+            if (fromStore === toStore) {
+                alert('From and To stores cannot be the same');
+                return;
+            }
+
+            const fromStockRef = db.collection('stock').doc(`${fromStore}_${productId}`);
+
+            await db.runTransaction(async (transaction) => {
+                const fromDoc = await transaction.get(fromStockRef);
+                if (!fromDoc.exists) throw new Error('No stock found in source store');
+                const currentQty = fromDoc.data().quantity;
+                if (currentQty < qty) throw new Error('Insufficient stock');
+
+                // Decrease source
+                transaction.update(fromStockRef, {
+                    quantity: firebase.firestore.FieldValue.increment(-qty)
+                });
+
+                // Increase destination
+                const toStockRef = db.collection('stock').doc(`${toStore}_${productId}`);
+                transaction.set(toStockRef, {
+                    storeId: toStore,
+                    productId: productId,
+                    quantity: firebase.firestore.FieldValue.increment(qty)
+                }, { merge: true });
+
+                // Transaction record
+                const transRef = db.collection('transactions').doc();
+                transaction.set(transRef, {
+                    type: 'transfer',
+                    fromStore: fromStore,
+                    toStore: toStore,
+                    productId: productId,
+                    quantity: qty,
+                    timestamp: firebase.firestore.FieldValue.serverTimestamp(),
+                    userId: auth.currentUser.uid,
+                    userEmail: auth.currentUser.email
+                });
+            });
+
+            alert('Transfer successful');
+            document.getElementById('transferQty').value = '1';
+        }
+
+        // ---------- Recent Transactions with Invoice ----------
+        function loadTransactions() {
+            db.collection("transactions")
+                .orderBy("timestamp", "desc")
+                .limit(20)
+                .onSnapshot(async snapshot => {
+                    let html = '';
+                    for (const doc of snapshot.docs) {
+                        const data = doc.data();
+                        // Get product name
+                        const prodName = await getProductName(data.productId);
+                        let companyName = '';
+                        if (data.companyId) {
+                            const compDoc = await db.collection('companies').doc(data.companyId).get();
+                            companyName = compDoc.exists ? compDoc.data().name : '';
+                        }
+
+                        // Sri Lanka time
+                        let timeStr = '';
+                        if (data.timestamp) {
+                            const date = data.timestamp.toDate();
+                            const slTime = new Date(date.getTime() + (5.5 * 60 * 60 * 1000));
+                            timeStr = slTime.toLocaleString('en-US', { timeZone: 'Asia/Colombo' });
+                        } else {
+                            timeStr = 'just now';
+                        }
+
+                        let desc = '';
+                        if (data.type === 'purchase') {
+                            desc = `🛒 Purchased ${data.quantity} ${prodName} from ${companyName} to ${getStoreName(data.toStore)}`;
+                        } else if (data.type === 'transfer') {
+                            desc = `📦 Transferred ${data.quantity} ${prodName} from ${getStoreName(data.fromStore)} to ${getStoreName(data.toStore)}`;
+                        }
+
+                        html += `<div class="transaction" id="trans-${doc.id}">
+                            <div style="display: flex; justify-content: space-between;">
+                                <span>${desc}</span>
+                                <button class="invoice-btn" onclick="generateInvoice('${doc.id}')">🧾 Invoice</button>
+                            </div>
+                            <div class="sri-lanka-time">${timeStr}</div>
+                        </div>`;
+                    }
+                    document.getElementById('recentTransactions').innerHTML = html || '<p>No transactions yet.</p>';
+                });
+        }
+
+        // ---------- Generate Invoice (PDF) ----------
+        async function generateInvoice(transId) {
+            const transDoc = await db.collection('transactions').doc(transId).get();
+            if (!transDoc.exists) return;
+            const data = transDoc.data();
+
+            const prodName = await getProductName(data.productId);
+            let companyName = '';
+            if (data.companyId) {
+                const compDoc = await db.collection('companies').doc(data.companyId).get();
+                companyName = compDoc.exists ? compDoc.data().name : '';
+            }
+
+            // Create PDF
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            doc.setFontSize(18);
+            doc.text('INVOICE', 105, 20, { align: 'center' });
+            doc.setFontSize(12);
+            doc.text(`Invoice #: INV-${transId.slice(0,8)}`, 20, 40);
+            doc.text(`Date: ${new Date().toLocaleDateString('en-US')}`, 20, 50);
+            doc.text(`Transaction ID: ${transId}`, 20, 60);
+            doc.text(`Type: ${data.type}`, 20, 70);
+            if (data.type === 'purchase') {
+                doc.text(`Supplier: ${companyName}`, 20, 80);
+                doc.text(`To: ${getStoreName(data.toStore)}`, 20, 90);
+            } else {
+                doc.text(`From: ${getStoreName(data.fromStore)}`, 20, 80);
+                doc.text(`To: ${getStoreName(data.toStore)}`, 20, 90);
+            }
+            doc.text(`Product: ${prodName}`, 20, 100);
+            doc.text(`Quantity: ${data.quantity} bottles`, 20, 110);
+            doc.text(`Processed by: ${data.userEmail || ''}`, 20, 120);
+
+            doc.save(`invoice-${transId.slice(0,8)}.pdf`);
+        }
+
+        // ---------- Supplier Report ----------
+        function setupReportListener() {
+            document.getElementById('reportCompany').addEventListener('change', async (e) => {
+                const companyId = e.target.value;
+                if (!companyId) {
+                    document.getElementById('companyReport').innerHTML = '<p>Select a company to see total purchases.</p>';
+                    return;
+                }
+
+                // Get company name
+                const compDoc = await db.collection('companies').doc(companyId).get();
+                const compName = compDoc.exists ? compDoc.data().name : '';
+
+                // Query all purchases from that company
+                const snapshot = await db.collection('transactions')
+                    .where('companyId', '==', companyId)
+                    .where('type', '==', 'purchase')
+                    .get();
+
+                let totalQty = 0;
+                const productMap = {};
+
+                for (const doc of snapshot.docs) {
+                    const data = doc.data();
+                    totalQty += data.quantity;
+                    const prodName = await getProductName(data.productId);
+                    productMap[prodName] = (productMap[prodName] || 0) + data.quantity;
+                }
+
+                let details = '';
+                for (let [prod, qty] of Object.entries(productMap)) {
+                    details += `<li>${prod}: ${qty} bottles</li>`;
+                }
+
+                document.getElementById('companyReport').innerHTML = `
+                    <h4>${compName}</h4>
+                    <p><strong>Total purchased:</strong> ${totalQty} bottles</p>
+                    <ul>${details}</ul>
+                `;
+            });
+        }
+
+        // Pre-populate some initial data (optional, run once via console)
+        async function initMasterData() {
+            // Add companies
+            const companies = ['VSOA', 'Lion Brewery', 'Carlsberg', 'IDL'];
+            for (let name of companies) {
+                await db.collection('companies').add({ name });
+            }
+            // Add products
+            const products = [
+                { name: 'Arrack VSOA', size: '750ml' },
+                { name: 'Arrack VSOA', size: '375ml' },
+                { name: 'Arrack VSOA', size: '180ml' },
+                { name: 'Beer Lion', size: '330ml' },
+                { name: 'Beer Lion', size: '650ml' },
+                { name: 'Beer Carlsberg', size: '330ml' },
+                { name: 'Beer Carlsberg', size: '650ml' }
+            ];
+            for (let p of products) {
+                await db.collection('products').add(p);
+            }
+            alert('Master data added. Check Firestore.');
+        }
+        // Uncomment and run once from browser console: initMasterData()
+    </script>
+</body>
+</html>
